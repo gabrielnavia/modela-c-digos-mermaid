@@ -1,0 +1,72 @@
+erDiagram
+    REPORTANTE {
+        int id_reportante PK
+        string ubicacion_alerta
+        enum tipo_reportante "Ciudadano, Sistema Externo"
+    }
+
+    OPERADOR {
+        int id_operador PK
+        string nombre
+    }
+
+    EMERGENCIA {
+        int id_emergencia PK
+        string nombre
+        int prioridad_base
+    }
+
+    ORGANISMO {
+        int id_organismo PK
+        enum nombre_organismo "Policía, Bomberos, Hospitales"
+    }
+
+    UNIDAD_RESPUESTA {
+        string placa PK
+        int id_organismo FK
+        enum estado_unidad "Disponible, En Camino, En Sitio, En Traslado, Fuera de Servicio"
+        string tipo_unidad "Ambulancia, Patrulla, Moto"
+        string modelo
+        int anio
+        string ubicacion
+    }
+
+    INCIDENTE {
+        int id_incidente PK
+        int id_reportante FK
+        int id_operador FK
+        int id_emergencia FK
+        enum estado_incidente "Pendiente, Despachado, En Progreso, Resuelto, Cerrado, Cancelado"
+        int prioridad_asignada "Escala 1 al 10"
+        datetime fecha_apertura
+        datetime fecha_cierre
+    }
+
+    ASIGNACION {
+        int id_asignacion PK
+        int id_incidente FK
+        string placa FK
+        int id_operador FK
+        datetime fecha_hora_asignacion
+    }
+
+    BITACORA {
+        int id_bitacora PK
+        int id_incidente FK
+        datetime fecha_hora_evento
+        string estado_registro 
+        text descripcion
+    }
+
+    %% Relaciones
+    REPORTANTE ||--o{ INCIDENTE : "genera"
+    OPERADOR ||--o{ INCIDENTE : "recibe_y_prioriza"
+    EMERGENCIA ||--o{ INCIDENTE : "clasifica_base"
+    
+    ORGANISMO ||--o{ UNIDAD_RESPUESTA : "pertenece_a"
+    
+    INCIDENTE ||--o{ ASIGNACION : "requiere"
+    UNIDAD_RESPUESTA ||--o{ ASIGNACION : "es_asignada"
+    OPERADOR ||--o{ ASIGNACION : "realiza"
+    
+    INCIDENTE ||--o{ BITACORA : "registra_trazabilidad"
